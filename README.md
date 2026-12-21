@@ -47,7 +47,7 @@ cargo build --release
 
 ## Игровые ресурсы и лицензии
 
-Список бесплатных наборов и условия их использования находится в [ASSET_CREDITS.md](ASSET_CREDITS.md). Важно: указанные там внешние наборы пока не включены бинарными файлами в репозиторий.
+В игре используется **Kenney RTS Pack: Medieval** (CC0). Текстура атласа находится в `assets/medievalRTS_spritesheet.png`; список авторов и лицензий — в [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
 ## Направление развития
 
