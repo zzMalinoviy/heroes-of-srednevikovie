@@ -47,7 +47,7 @@ cargo build --release
 
 ## Игровые ресурсы и лицензии
 
-В игре используется **Kenney RTS Pack: Medieval** (CC0). Текстура атласа находится в `assets/medievalRTS_spritesheet.png`; список авторов и лицензий — в [ASSET_CREDITS.md](ASSET_CREDITS.md).
+В игре используется **Kenney RTS Pack: Medieval** (CC0). Рендерер загружает атлас из `assets/medievalRTS_spritesheet.png`. Распакуй подготовленный архив `kenney_assets_for_game.zip` в корень проекта, чтобы создать эту папку и файл. Список авторов и лицензий — в [ASSET_CREDITS.md](ASSET_CREDITS.md).
 
 ## Направление развития
 
