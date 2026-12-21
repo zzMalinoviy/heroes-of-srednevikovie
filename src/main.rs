@@ -12,6 +12,7 @@ struct Game {
     dialogue: Option<(String, String)>, dialogue_step: usize,
     notice: String, notice_timer: f32, quest_done: bool, shop_open: bool,
     facing: Vec2, walk: f32, time: f32,
+    menu_open: bool, settings_open: bool, show_controls: bool,
 }
 
 impl Game {
@@ -19,7 +20,8 @@ impl Game {
         Self { x: 900.0, y: 680.0, coins: 12, day: 1, energy: 100, reputation: 0,
             wood: 0, herbs: 0, wheat: 0, bread: 0, dialogue: None, dialogue_step: 0,
             notice: "Добро пожаловать в деревню Тихолесье.".into(), notice_timer: 4.0,
-            quest_done: false, shop_open: false, facing: vec2(0.0, 1.0), walk: 0.0, time: 0.0 }
+            quest_done: false, shop_open: false, facing: vec2(0.0, 1.0), walk: 0.0, time: 0.0,
+            menu_open: true, settings_open: false, show_controls: true }
     }
     fn say(&mut self, who: &str, text: &str) { self.dialogue = Some((who.into(), text.into())); }
     fn notify(&mut self, text: &str) { self.notice = text.into(); self.notice_timer = 3.0; }
@@ -32,6 +34,16 @@ fn window_conf() -> Conf {
 
 fn rect(x:f32,y:f32,w:f32,h:f32,c:Color) { draw_rectangle(x,y,w,h,c); }
 fn text(s:&str,x:f32,y:f32,size:f32,c:Color) { draw_text(s,x,y,size,c); }
+
+fn ui_button(label: &str, x: f32, y: f32, w: f32, h: f32) -> bool {
+    let (mx,my)=mouse_position();
+    let hovered=mx>=x && mx<=x+w && my>=y && my<=y+h;
+    draw_rectangle(x,y,w,h,if hovered {Color::new(0.55,0.36,0.19,1.0)} else {Color::new(0.31,0.22,0.16,1.0)});
+    draw_rectangle_lines(x,y,w,h,2.0,Color::new(0.82,0.66,0.40,1.0));
+    let tw=measure_text(label,None,24,1.0).width;
+    text(label,x+(w-tw)/2.0,y+h/2.0+8.0,24.0,Color::new(0.97,0.90,0.73,1.0));
+    hovered && is_mouse_button_pressed(MouseButton::Left)
+}
 
 #[macroquad::main(window_conf)]
 async fn main() {
@@ -67,7 +79,7 @@ async fn main() {
         let cam_x = (g.x - sw/(2.0*scale)).clamp(0.0, WORLD_W-sw/scale);
         let cam_y = (g.y - sh/(2.0*scale)).clamp(0.0, WORLD_H-sh/scale);
         set_camera(&Camera2D { target: vec2(cam_x+sw/(2.0*scale),cam_y+sh/(2.0*scale)),
-            zoom: vec2(2.0*scale/sw, 2.0*scale/sh),
+            zoom: vec2(2.0*scale/sw, -2.0*scale/sh),
             ..Default::default() });
 
         // Земля и тропинки
@@ -133,7 +145,7 @@ async fn main() {
         rect(g.x+2.0,g.y+21.0,7.0,10.0,DARKBROWN);
 
         // Движение и взаимодействие
-        if g.dialogue.is_none() && !g.shop_open {
+        if g.dialogue.is_none() && !g.shop_open && !g.menu_open {
             let mut d=Vec2::ZERO;
             if is_key_down(KeyCode::W)||is_key_down(KeyCode::Up){d.y-=1.0;}
             if is_key_down(KeyCode::S)||is_key_down(KeyCode::Down){d.y+=1.0;}
@@ -142,8 +154,6 @@ async fn main() {
             g.walk=d.length();
             if d.length()>0.0 && g.energy>0 {
                 d=d.normalize();
-                // Камера теперь не переворачивает спрайты, поэтому сохраняем привычное управление.
-                d.y = -d.y;
                 g.facing=d;
                 let speed=if is_key_down(KeyCode::LeftShift)||is_key_down(KeyCode::RightShift){145.0}else{92.0};
                 g.x=(g.x+d.x*speed*dt).clamp(25.0,WORLD_W-25.0);
@@ -165,6 +175,7 @@ async fn main() {
                 else { g.notify("Слишком устал для работы."); }
             } else { g.notify("Здесь пока нечего делать. Попробуй поговорить с жителями."); }
         }
+        if is_key_pressed(KeyCode::Escape) { g.menu_open = !g.menu_open; g.settings_open = false; }
         if is_key_pressed(KeyCode::Space) {
             if g.dialogue.is_some() { g.dialogue=None; }
             else if g.shop_open { g.shop_open=false; }
@@ -185,6 +196,29 @@ async fn main() {
 
         // Интерфейс
         set_default_camera();
+        if g.menu_open {
+            draw_rectangle(0.0,0.0,sw,sh,Color::new(0.035,0.045,0.04,0.82));
+            let pw=460.0_f32.min(sw-32.0); let ph=if g.settings_open {390.0} else {350.0};
+            let px=(sw-pw)/2.0; let py=(sh-ph)/2.0;
+            draw_rectangle(px,py,pw,ph,Color::new(0.12,0.13,0.10,0.98));
+            draw_rectangle_lines(px,py,pw,ph,3.0,Color::new(0.72,0.54,0.30,1.0));
+            let title="ПУТЬ К БОГАТСТВУ"; let tw=measure_text(title,None,34,1.0).width;
+            text(title,sw/2.0-tw/2.0,py+58.0,34.0,Color::new(0.96,0.78,0.43,1.0));
+            if g.settings_open {
+                text("НАСТРОЙКИ",px+35.0,py+112.0,23.0,WHITE);
+                text("Масштаб интерфейса: автоматически",px+35.0,py+153.0,18.0,Color::new(0.83,0.82,0.75,1.0));
+                text("Управление: WASD / стрелки",px+35.0,py+185.0,18.0,Color::new(0.83,0.82,0.75,1.0));
+                if ui_button("Назад",px+70.0,py+ph-78.0,pw-140.0,48.0) { g.settings_open=false; }
+            } else {
+                text("Жизнь в средневековой деревне",px+55.0,py+105.0,18.0,Color::new(0.83,0.82,0.75,1.0));
+                if ui_button(if g.day==1 && g.coins==12 {"Новая игра"} else {"Продолжить"},px+70.0,py+135.0,pw-140.0,48.0) { g.menu_open=false; }
+                if ui_button("Настройки",px+70.0,py+198.0,pw-140.0,48.0) { g.settings_open=true; }
+                if ui_button("Управление",px+70.0,py+261.0,pw-140.0,48.0) { g.show_controls=!g.show_controls; }
+                if g.show_controls { text("WASD — движение   E — действие   Esc — меню",px+28.0,py+ph-14.0,14.0,Color::new(0.76,0.75,0.68,1.0)); }
+            }
+            next_frame().await;
+            continue;
+        }
         rect(12.0,12.0,330.0,116.0,Color::new(0.09,0.12,0.10,0.94));
         rect(12.0,12.0,330.0,3.0,Color::new(0.78,0.61,0.34,1.0));
         text("ПУТЬ К БОГАТСТВУ",25.0,40.0,23.0,Color::new(0.96,0.81,0.52,1.0));
