@@ -91,7 +91,7 @@ async fn main() {
             rect(x,y,w,h,Color::new(0.62,0.43,0.27,1.0));
             rect(x-8.0,y-22.0,w+16.0,34.0,Color::new(0.35,0.17,0.13,1.0));
             rect(x+w*0.42,y+h*0.55,30.0,55.0,Color::new(0.24,0.16,0.11,1.0));
-            text(label,x+15.0,y+h+20.0,18.0,CREAM);
+            text(label,x+15.0,y+h+20.0,18.0,Color::new(0.91,0.84,0.68,1.0));
         }
         // Ресурсы для сбора
         for i in 0..9 {
@@ -111,7 +111,7 @@ async fn main() {
         draw_ellipse(g.x,g.y+10.0,14.0,7.0,0.0,Color::new(0.04,0.07,0.04,0.4));
         draw_circle(g.x,g.y-12.0+bob,10.0,Color::new(0.91,0.72,0.55,1.0));
         rect(g.x-11.0,g.y-2.0+bob,22.0,25.0,Color::new(0.25,0.35,0.62,1.0));
-        rect(g.x-8.0,g.y+21.0,7.0,10.0,DARKBROWN);
+        rect(g.x-8.0,g.y+21.0,7.0,10.0,Color::new(0.22,0.14,0.09,1.0));
         rect(g.x+2.0,g.y+21.0,7.0,10.0,DARKBROWN);
 
         // Движение и взаимодействие
