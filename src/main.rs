@@ -200,8 +200,8 @@ async fn main() {
         // Движение и взаимодействие
         if g.dialogue.is_none() && !g.shop_open && !g.menu_open {
             let mut d=Vec2::ZERO;
-            if is_key_down(KeyCode::W)||is_key_down(KeyCode::Up){d.y-=1.0;}
-            if is_key_down(KeyCode::S)||is_key_down(KeyCode::Down){d.y+=1.0;}
+            if is_key_down(KeyCode::W)||is_key_down(KeyCode::Up){d.y+=1.0;}
+            if is_key_down(KeyCode::S)||is_key_down(KeyCode::Down){d.y-=1.0;}
             if is_key_down(KeyCode::A)||is_key_down(KeyCode::Left){d.x-=1.0;}
             if is_key_down(KeyCode::D)||is_key_down(KeyCode::Right){d.x+=1.0;}
             g.walk=d.length();
