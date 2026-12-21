@@ -34,8 +34,10 @@ fn window_conf() -> Conf {
 
 fn rect(x:f32,y:f32,w:f32,h:f32,c:Color) { draw_rectangle(x,y,w,h,c); }
 fn text(s:&str,x:f32,y:f32,size:f32,c:Color) { draw_text(s,x,y,size,c); }
-fn world_text(s:&str,x:f32,y:f32,size:f32,c:Color) {
-    draw_text_ex(s,x,y,TextParams { font_size:size as u16, rotation:std::f32::consts::PI, color:c, ..Default::default() });
+fn world_text(s:&str,x:f32,y:f32,size:f32,c:Color) { draw_text(s,x,y,size,c); }
+
+fn draw_atlas(texture:&Texture2D,x:f32,y:f32,w:f32,h:f32,sx:f32,sy:f32,sw:f32,sh:f32) {
+    draw_texture_ex(texture,x,y,WHITE,DrawTextureParams { dest_size:Some(vec2(w,h)), source:Some(Rect::new(sx,sy,sw,sh)), ..Default::default() });
 }
 
 fn ui_button(label: &str, x: f32, y: f32, w: f32, h: f32) -> bool {
@@ -56,6 +58,9 @@ async fn main() {
     } else if let Ok(font) = load_ttf_font("C:/Windows/Fonts/segoeui.ttf").await {
         set_default_font(font);
     }
+
+    let atlas = load_texture("assets/medievalRTS_spritesheet.png").await.ok();
+    if let Some(ref texture) = atlas { texture.set_filter(FilterMode::Nearest); }
 
     let mut g = Game::new();
     let people = vec![
@@ -82,7 +87,7 @@ async fn main() {
         let cam_x = (g.x - sw/(2.0*scale)).clamp(0.0, WORLD_W-sw/scale);
         let cam_y = (g.y - sh/(2.0*scale)).clamp(0.0, WORLD_H-sh/scale);
         set_camera(&Camera2D { target: vec2(cam_x+sw/(2.0*scale),cam_y+sh/(2.0*scale)),
-            zoom: vec2(2.0*scale/sw, -2.0*scale/sh),
+            zoom: vec2(2.0*scale/sw, 2.0*scale/sh),
             ..Default::default() });
 
         // Земля и тропинки
@@ -147,11 +152,56 @@ async fn main() {
         rect(g.x-8.0,g.y+21.0,7.0,10.0,Color::new(0.22,0.14,0.09,1.0));
         rect(g.x+2.0,g.y+21.0,7.0,10.0,DARKBROWN);
 
+        // Настоящие спрайты Kenney Medieval RTS поверх прототипной геометрии.
+        if let Some(texture) = &atlas {
+            // Бесшовное травяное поле.
+            for ty in (0..WORLD_H as i32).step_by(64) {
+                for tx in (0..WORLD_W as i32).step_by(64) {
+                    draw_atlas(texture,tx as f32,ty as f32,64.0,64.0,128.0,478.0,64.0,64.0);
+                }
+            }
+            // Дороги и перекрёсток.
+            for tx in (0..WORLD_W as i32).step_by(64) {
+                draw_atlas(texture,tx as f32,650.0,64.0,64.0,64.0,64.0,64.0,64.0);
+                draw_atlas(texture,tx as f32,714.0,64.0,64.0,64.0,64.0,64.0,64.0);
+            }
+            for ty in (400..900).step_by(64) {
+                draw_atlas(texture,790.0,ty as f32,64.0,64.0,64.0,0.0,64.0,64.0);
+                draw_atlas(texture,854.0,ty as f32,64.0,64.0,64.0,0.0,64.0,64.0);
+            }
+            draw_atlas(texture,790.0,650.0,64.0,64.0,128.0,64.0,64.0,64.0);
+            // Лесные деревья и кустарник.
+            for i in 0..24 {
+                let x=80.0+(i%6) as f32*85.0; let y=100.0+(i/6) as f32*220.0;
+                draw_atlas(texture,x-32.0,y-32.0,64.0,64.0,128.0,239.0,64.0,64.0);
+            }
+            for i in 0..18 {
+                let x=1300.0+(i%6) as f32*75.0; let y=150.0+(i/6) as f32*230.0;
+                draw_atlas(texture,x-32.0,y-32.0,64.0,64.0,64.0,320.0,64.0,64.0);
+            }
+            // Постройки из набора: трактир, лавка, лесопилка и ферма.
+            draw_atlas(texture,735.0,440.0,180.0,170.0,384.0,0.0,52.0,48.0);
+            draw_atlas(texture,1010.0,525.0,160.0,150.0,320.0,447.0,60.0,60.0);
+            draw_atlas(texture,520.0,750.0,150.0,150.0,252.0,512.0,60.0,38.0);
+            draw_atlas(texture,1050.0,790.0,190.0,160.0,320.0,383.0,62.0,64.0);
+            // NPC и герой — юниты из оригинального набора.
+            for (i,p) in people.iter().enumerate() {
+                let (sx,sy)=match i { 0=>(496.0,514.0), 1=>(526.0,433.0), _=>(510.0,35.0) };
+                draw_atlas(texture,p.x-18.0,p.y-32.0,36.0,48.0,sx,sy,20.0,26.0);
+            }
+            draw_atlas(texture,g.x-20.0,g.y-34.0,40.0,52.0,533.0,75.0,16.0,24.0);
+            // Растения и мелкие элементы на лугу.
+            for i in 0..9 {
+                let x=1200.0+(i%3) as f32*55.0; let y=380.0+(i/3) as f32*60.0;
+                draw_atlas(texture,x-16.0,y-16.0,32.0,32.0,479.0,354.0,32.0,28.0);
+            }
+        }
+
         // Движение и взаимодействие
         if g.dialogue.is_none() && !g.shop_open && !g.menu_open {
             let mut d=Vec2::ZERO;
-            if is_key_down(KeyCode::W)||is_key_down(KeyCode::Up){d.y+=1.0;}
-            if is_key_down(KeyCode::S)||is_key_down(KeyCode::Down){d.y-=1.0;}
+            if is_key_down(KeyCode::W)||is_key_down(KeyCode::Up){d.y-=1.0;}
+            if is_key_down(KeyCode::S)||is_key_down(KeyCode::Down){d.y+=1.0;}
             if is_key_down(KeyCode::A)||is_key_down(KeyCode::Left){d.x-=1.0;}
             if is_key_down(KeyCode::D)||is_key_down(KeyCode::Right){d.x+=1.0;}
             g.walk=d.length();
