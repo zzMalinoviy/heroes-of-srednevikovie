@@ -67,38 +67,49 @@ async fn main() {
         let cam_x = (g.x - sw/(2.0*scale)).clamp(0.0, WORLD_W-sw/scale);
         let cam_y = (g.y - sh/(2.0*scale)).clamp(0.0, WORLD_H-sh/scale);
         set_camera(&Camera2D { target: vec2(cam_x+sw/(2.0*scale),cam_y+sh/(2.0*scale)),
-            zoom: vec2(2.0*scale/sw, -2.0*scale/sh),
+            zoom: vec2(2.0*scale/sw, 2.0*scale/sh),
             ..Default::default() });
 
         // Земля и тропинки
-        clear_background(Color::new(0.18,0.32,0.19,1.0));
-        rect(0.0,0.0,WORLD_W,WORLD_H,Color::new(0.24,0.39,0.23,1.0));
+        clear_background(Color::new(0.16,0.25,0.18,1.0));
+        rect(0.0,0.0,WORLD_W,WORLD_H,Color::new(0.30,0.43,0.27,1.0));
+        // Небольшие пятна травы создают фактуру поля.
+        for i in 0..95 { let x=(i as f32*137.0+31.0)%WORLD_W; let y=(i as f32*83.0+17.0)%WORLD_H;
+            draw_line(x,y,x+7.0,y-3.0,1.5,Color::new(0.39,0.52,0.31,0.65)); }
         for i in 0..28 { let x=(i as f32*173.0+70.0)%WORLD_W; let y=(i as f32*97.0+40.0)%WORLD_H;
             draw_circle(x,y,2.0,Color::new(0.32,0.48,0.27,1.0)); }
         // Главная дорога
         rect(0.0,650.0,WORLD_W,125.0,Color::new(0.55,0.43,0.29,1.0));
         rect(0.0,700.0,WORLD_W,3.0,Color::new(0.67,0.55,0.38,1.0));
-        rect(790.0,400.0,110.0,500.0,Color::new(0.55,0.43,0.29,1.0));
+        rect(790.0,400.0,110.0,500.0,Color::new(0.61,0.49,0.34,1.0));
+        rect(790.0,400.0,5.0,500.0,Color::new(0.72,0.60,0.43,1.0));
         // Лес на западе и востоке
         for i in 0..24 {
             let x=80.0+(i%6) as f32*85.0; let y=100.0+(i/6) as f32*220.0;
-            draw_circle(x,y,31.0,Color::new(0.10,0.25,0.13,1.0));
-            draw_circle(x-4.0,y-6.0,23.0,Color::new(0.16,0.38,0.18,1.0));
+            draw_circle(x+3.0,y+7.0,33.0,Color::new(0.16,0.23,0.14,0.45));
+            draw_circle(x,y,31.0,Color::new(0.08,0.22,0.14,1.0));
+            draw_circle(x-4.0,y-6.0,23.0,Color::new(0.20,0.42,0.23,1.0));
+            draw_circle(x-10.0,y-14.0,6.0,Color::new(0.31,0.53,0.29,0.8));
         }
         for i in 0..18 {
             let x=1300.0+(i%6) as f32*75.0; let y=150.0+(i/6) as f32*230.0;
-            draw_circle(x,y,30.0,Color::new(0.10,0.25,0.13,1.0));
-            draw_circle(x-4.0,y-6.0,22.0,Color::new(0.16,0.38,0.18,1.0));
+            draw_circle(x+3.0,y+7.0,32.0,Color::new(0.16,0.23,0.14,0.45));
+            draw_circle(x,y,30.0,Color::new(0.08,0.22,0.14,1.0));
+            draw_circle(x-4.0,y-6.0,22.0,Color::new(0.20,0.42,0.23,1.0));
+            draw_circle(x-10.0,y-14.0,6.0,Color::new(0.31,0.53,0.29,0.8));
         }
         // Дома
         let buildings=[(735.0,470.0,180.0,120.0,"ТРАКТИР"),(1010.0,555.0,160.0,105.0,"ЛАВКА"),
             (520.0,780.0,150.0,110.0,"ЛЕСОПИЛКА"),(1050.0,820.0,190.0,120.0,"ФЕРМА")];
         for (x,y,w,h,label) in buildings {
             rect(x+7.0,y+12.0,w,h,Color::new(0.10,0.12,0.09,0.35));
-            rect(x,y,w,h,Color::new(0.62,0.43,0.27,1.0));
-            rect(x-8.0,y-22.0,w+16.0,34.0,Color::new(0.35,0.17,0.13,1.0));
+            rect(x,y,w,h,Color::new(0.48,0.31,0.22,1.0));
+            rect(x+5.0,y+5.0,w-10.0,h-10.0,Color::new(0.72,0.49,0.31,1.0));
+            rect(x-8.0,y-22.0,w+16.0,34.0,Color::new(0.29,0.14,0.12,1.0));
+            rect(x-2.0,y-17.0,w+4.0,5.0,Color::new(0.48,0.25,0.18,1.0));
             rect(x+w*0.42,y+h*0.55,30.0,55.0,Color::new(0.24,0.16,0.11,1.0));
-            text(label,x+15.0,y+h+20.0,18.0,Color::new(0.91,0.84,0.68,1.0));
+            rect(x+w*0.42+4.0,y+h*0.55+5.0,22.0,20.0,Color::new(0.91,0.69,0.36,1.0));
+            text(label,x+15.0,y+h+20.0,18.0,Color::new(0.98,0.88,0.66,1.0));
         }
         // Ресурсы для сбора
         for i in 0..9 {
@@ -130,7 +141,10 @@ async fn main() {
             if is_key_down(KeyCode::D)||is_key_down(KeyCode::Right){d.x+=1.0;}
             g.walk=d.length();
             if d.length()>0.0 && g.energy>0 {
-                d=d.normalize(); g.facing=d;
+                d=d.normalize();
+                // Камера теперь не переворачивает спрайты, поэтому сохраняем привычное управление.
+                d.y = -d.y;
+                g.facing=d;
                 let speed=if is_key_down(KeyCode::LeftShift)||is_key_down(KeyCode::RightShift){145.0}else{92.0};
                 g.x=(g.x+d.x*speed*dt).clamp(25.0,WORLD_W-25.0);
                 g.y=(g.y+d.y*speed*dt).clamp(25.0,WORLD_H-25.0);
@@ -171,8 +185,9 @@ async fn main() {
 
         // Интерфейс
         set_default_camera();
-        rect(12.0,12.0,310.0,112.0,Color::new(0.08,0.10,0.09,0.92));
-        text("ПУТЬ К БОГАТСТВУ",25.0,39.0,22.0,Color::new(0.92,0.78,0.48,1.0));
+        rect(12.0,12.0,330.0,116.0,Color::new(0.09,0.12,0.10,0.94));
+        rect(12.0,12.0,330.0,3.0,Color::new(0.78,0.61,0.34,1.0));
+        text("ПУТЬ К БОГАТСТВУ",25.0,40.0,23.0,Color::new(0.96,0.81,0.52,1.0));
         text(&format!("День {}   Монеты: {}   Репутация: {}",g.day,g.coins,g.reputation),25.0,65.0,18.0,WHITE);
         text(&format!("Энергия: {}%   Дерево: {}   Травы: {}",g.energy,g.wood,g.herbs),25.0,91.0,17.0,WHITE);
         rect(25.0,100.0,180.0,9.0,DARKGRAY);
