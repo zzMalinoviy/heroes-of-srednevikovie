@@ -12,7 +12,7 @@ struct Game {
     dialogue: Option<(String, String)>, dialogue_step: usize,
     notice: String, notice_timer: f32, quest_done: bool, shop_open: bool,
     facing: Vec2, walk: f32, time: f32,
-    menu_open: bool, settings_open: bool, show_controls: bool,
+    menu_open: bool, settings_open: bool, show_controls: bool, fullscreen: bool,
 }
 
 impl Game {
@@ -21,7 +21,7 @@ impl Game {
             wood: 0, herbs: 0, wheat: 0, bread: 0, dialogue: None, dialogue_step: 0,
             notice: "Добро пожаловать в деревню Тихолесье.".into(), notice_timer: 4.0,
             quest_done: false, shop_open: false, facing: vec2(0.0, 1.0), walk: 0.0, time: 0.0,
-            menu_open: true, settings_open: false, show_controls: true }
+            menu_open: true, settings_open: false, show_controls: true, fullscreen: false }
     }
     fn say(&mut self, who: &str, text: &str) { self.dialogue = Some((who.into(), text.into())); }
     fn notify(&mut self, text: &str) { self.notice = text.into(); self.notice_timer = 3.0; }
@@ -208,6 +208,7 @@ async fn main() {
                 text("НАСТРОЙКИ",px+35.0,py+112.0,23.0,WHITE);
                 text("Масштаб интерфейса: автоматически",px+35.0,py+153.0,18.0,Color::new(0.83,0.82,0.75,1.0));
                 text("Управление: WASD / стрелки",px+35.0,py+185.0,18.0,Color::new(0.83,0.82,0.75,1.0));
+                if ui_button(if g.fullscreen {"Оконный режим"} else {"Полный экран"},px+70.0,py+220.0,pw-140.0,48.0) { g.fullscreen=!g.fullscreen; set_fullscreen(g.fullscreen); }
                 if ui_button("Назад",px+70.0,py+ph-78.0,pw-140.0,48.0) { g.settings_open=false; }
             } else {
                 text("Жизнь в средневековой деревне",px+55.0,py+105.0,18.0,Color::new(0.83,0.82,0.75,1.0));
