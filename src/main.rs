@@ -34,6 +34,9 @@ fn window_conf() -> Conf {
 
 fn rect(x:f32,y:f32,w:f32,h:f32,c:Color) { draw_rectangle(x,y,w,h,c); }
 fn text(s:&str,x:f32,y:f32,size:f32,c:Color) { draw_text(s,x,y,size,c); }
+fn world_text(s:&str,x:f32,y:f32,size:f32,c:Color) {
+    draw_text_ex(s,x,y,TextParams { font_size:size as u16, rotation:std::f32::consts::PI, color:c, ..Default::default() });
+}
 
 fn ui_button(label: &str, x: f32, y: f32, w: f32, h: f32) -> bool {
     let (mx,my)=mouse_position();
@@ -121,7 +124,7 @@ async fn main() {
             rect(x-2.0,y-17.0,w+4.0,5.0,Color::new(0.48,0.25,0.18,1.0));
             rect(x+w*0.42,y+h*0.55,30.0,55.0,Color::new(0.24,0.16,0.11,1.0));
             rect(x+w*0.42+4.0,y+h*0.55+5.0,22.0,20.0,Color::new(0.91,0.69,0.36,1.0));
-            text(label,x+15.0,y+h+20.0,18.0,Color::new(0.98,0.88,0.66,1.0));
+            world_text(label,x+15.0,y+h+20.0,18.0,Color::new(0.98,0.88,0.66,1.0));
         }
         // Ресурсы для сбора
         for i in 0..9 {
@@ -134,7 +137,7 @@ async fn main() {
             draw_ellipse(p.x,p.y+8.0,13.0,6.0,0.0,Color::new(0.05,0.08,0.05,0.35));
             draw_circle(p.x,p.y-10.0,10.0,Color::new(0.83,0.65,0.48,1.0));
             rect(p.x-10.0,p.y,20.0,25.0,p.color);
-            text("!",p.x-3.0,p.y-31.0,22.0,YELLOW);
+            world_text("!",p.x-3.0,p.y-31.0,22.0,YELLOW);
         }
         // Игрок: простая покадровая покачивающаяся анимация
         let bob=if g.walk>0.0 {(g.time*12.0).sin()*2.0} else {(g.time*2.0).sin()};
@@ -147,8 +150,8 @@ async fn main() {
         // Движение и взаимодействие
         if g.dialogue.is_none() && !g.shop_open && !g.menu_open {
             let mut d=Vec2::ZERO;
-            if is_key_down(KeyCode::W)||is_key_down(KeyCode::Up){d.y-=1.0;}
-            if is_key_down(KeyCode::S)||is_key_down(KeyCode::Down){d.y+=1.0;}
+            if is_key_down(KeyCode::W)||is_key_down(KeyCode::Up){d.y+=1.0;}
+            if is_key_down(KeyCode::S)||is_key_down(KeyCode::Down){d.y-=1.0;}
             if is_key_down(KeyCode::A)||is_key_down(KeyCode::Left){d.x-=1.0;}
             if is_key_down(KeyCode::D)||is_key_down(KeyCode::Right){d.x+=1.0;}
             g.walk=d.length();
