@@ -35,6 +35,13 @@ fn text(s:&str,x:f32,y:f32,size:f32,c:Color) { draw_text(s,x,y,size,c); }
 
 #[macroquad::main(window_conf)]
 async fn main() {
+    // Загружаем системный шрифт Windows с поддержкой кириллицы.
+    if let Ok(font) = load_ttf_font("C:/Windows/Fonts/arial.ttf").await {
+        set_default_font(font);
+    } else if let Ok(font) = load_ttf_font("C:/Windows/Fonts/segoeui.ttf").await {
+        set_default_font(font);
+    }
+
     let mut g = Game::new();
     let people = vec![
         Person { name:"Матвей, трактирщик", x:825.0,y:560.0,color:ORANGE,
@@ -60,7 +67,7 @@ async fn main() {
         let cam_x = (g.x - sw/(2.0*scale)).clamp(0.0, WORLD_W-sw/scale);
         let cam_y = (g.y - sh/(2.0*scale)).clamp(0.0, WORLD_H-sh/scale);
         set_camera(&Camera2D { target: vec2(cam_x+sw/(2.0*scale),cam_y+sh/(2.0*scale)),
-            zoom: vec2(2.0/WORLD_W*1100.0*scale, -2.0/WORLD_H*720.0*scale),
+            zoom: vec2(2.0*scale/sw, -2.0*scale/sh),
             ..Default::default() });
 
         // Земля и тропинки
